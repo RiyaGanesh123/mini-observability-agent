@@ -1,0 +1,20 @@
+# Rust build files
+/target/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# TLS certificates and private keys
+/certs/
+
+# Runtime data
+/agent_data/
+/sample_logs/
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

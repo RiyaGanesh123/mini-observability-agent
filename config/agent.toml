@@ -1,0 +1,25 @@
+
+[agent]
+id = "agent-001"
+
+[receiver]
+url = "https://localhost:3001/ingest"
+
+[logs]
+paths = ["sample_logs/*.log"]
+poll_interval_ms = 500
+
+[metrics]
+interval_secs = 10
+
+[batch]
+max_events = 100
+flush_interval_secs = 5
+
+[retry]
+initial_delay_ms = 500
+max_delay_secs = 30
+
+[storage]
+directory = "./agent_data"
+max_buffer_mb = 100

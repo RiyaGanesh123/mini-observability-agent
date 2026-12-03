@@ -1,0 +1,61 @@
+
+services:
+  postgres:
+    image: postgres:16
+
+    environment:
+      POSTGRES_DB: observability
+      POSTGRES_USER: observability_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U observability_user -d observability
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+    restart: unless-stopped
+
+  receiver:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    environment:
+      DATABASE_URL: postgres://observability_user:${POSTGRES_PASSWORD}@postgres:5432/observability
+      AGENT_TOKEN: ${AGENT_TOKEN:?Set AGENT_TOKEN}
+      RECEIVER_BIND: 0.0.0.0:3000
+
+    ports:
+      - "127.0.0.1:3001:3000"
+
+    volumes:
+      - ./certs/server.crt:/app/certs/server.crt:ro
+      - ./certs/server.key:/app/certs/server.key:ro
+      - ./certs/ca.crt:/app/certs/ca.crt:ro
+
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - --fail
+        - --cacert
+        - /app/certs/ca.crt
+        - https://localhost:3000/health
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
